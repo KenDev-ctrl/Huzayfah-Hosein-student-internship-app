@@ -94,6 +94,24 @@ _For production using gunicorn (what the production server executes):_
 $ gunicorn wsgi:app
 ```
 
+_Database initialization command:_ 
+```bash
+$ flask init
+```
+
+_User Commands:_
+```bash
+flask user create <username> <password>
+flask user list [string|json]
+```
+
+_Internship Commands_
+```bash
+flask internship create <title> <description>
+flask internship list [string|json]flask internship create <title> <description>
+```
+
+
 # Deploying
 You can deploy your version of this app to render by clicking on the "Deploy to Render" link above.
 

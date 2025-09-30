@@ -1,34 +1,63 @@
-from App.models import User
+from App.models import User, UserRole
 from App.database import db
 
-def create_user(username, password):
-    newuser = User(username=username, password=password)
-    db.session.add(newuser)
+def create_user(username, password, email, role):
+    
+    try:
+        user_role = UserRole[role.upper()]
+    except KeyError:
+        return None
+
+    existing_user = User.query.filter_by(username=username).first()
+    if existing_user:
+        return None
+
+    new_user = User(
+        username=username,
+        email=email,
+        role=user_role,
+        password=password
+    )
+
+    db.session.add(new_user)
     db.session.commit()
-    return newuser
+    return new_user
 
 def get_user_by_username(username):
-    result = db.session.execute(db.select(User).filter_by(username=username))
-    return result.scalar_one_or_none()
+    return User.query.filter_by(username=username).first()
 
 def get_user(id):
-    return db.session.get(User, id)
+    return User.query.get(id)
 
 def get_all_users():
-    return db.session.scalars(db.select(User)).all()
+    return User.query.all()
 
 def get_all_users_json():
-    users = get_all_users()
+    users = User.query.all()
     if not users:
         return []
-    users = [user.get_json() for user in users]
-    return users
+    return [user.get_json() for user in users]
+
+def get_users_by_role(role):
+    try:
+        user_role = UserRole[role.upper()]
+        return User.query.filter_by(role=user_role).all()
+    except KeyError:
+        return []
 
 def update_user(id, username):
     user = get_user(id)
     if user:
         user.username = username
-        # user is already in the session; no need to re-add
+        db.session.add(user)
+        db.session.commit()
+        return user
+    return None
+
+def delete_user(id):
+    user = get_user(id)
+    if user:
+        db.session.delete(user)
         db.session.commit()
         return True
-    return None
+    return False
